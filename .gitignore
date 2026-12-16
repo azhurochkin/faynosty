@@ -1,6 +1,6 @@
-# Created by .ignore support plugin (hsz.mobi)
-.gitignore
-.idea/workspace.xml
+node_modules/
 dist/
-node_modules/in-publish/README.md~
-node_modules/normalize-package-data/test/normalize.js~
+.env
+.env.*
+*.log
+.DS_Store
