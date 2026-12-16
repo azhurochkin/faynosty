@@ -17,7 +17,11 @@ export default function Auth({ mode }: { mode: "sign-in" | "sign-up" }) {
     setError(null);
     setNotice(null);
     if (mode === "sign-up") {
-      const { data, error } = await supabase.auth.signUp({ email, password });
+      const { data, error } = await supabase.auth.signUp({
+        email,
+        password,
+        options: { emailRedirectTo: window.location.origin + import.meta.env.BASE_URL },
+      });
       if (error) setError(error.message);
       else if (data.session) navigate("/");
       else setNotice("Check your email to confirm your account, then sign in.");
