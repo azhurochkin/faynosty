@@ -1,0 +1,6 @@
+[functions.create-checkout]
+verify_jwt = true
+
+# Stripe calls this endpoint without a Supabase token; the signature is checked in the code.
+[functions.stripe-webhook]
+verify_jwt = false
