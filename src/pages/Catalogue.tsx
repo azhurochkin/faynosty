@@ -6,6 +6,8 @@ import { formatPrice, imageUrl } from "../lib/format";
 import { useCart } from "../lib/cart";
 import type { Category, Product } from "../lib/types";
 
+const LOAD_ERROR = "We couldn't load the shop. Check your internet connection and try again.";
+
 export default function Catalogue() {
   const { slug } = useParams();
   const { add } = useCart();
@@ -13,6 +15,8 @@ export default function Catalogue() {
   const [products, setProducts] = useState<Product[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [categoriesFailed, setCategoriesFailed] = useState(false);
+  const [attempt, setAttempt] = useState(0);
 
   useEffect(() => {
     supabase
@@ -20,30 +24,30 @@ export default function Catalogue() {
       .select("*")
       .order("id")
       .then(({ data, error }) => {
-        if (error) setError(error.message);
-        else setCategories(data as Category[]);
+        setCategoriesFailed(Boolean(error));
+        if (!error) setCategories(data as Category[]);
       });
-  }, []);
+  }, [attempt]);
 
   useEffect(() => {
     setLoading(true);
-    setError(null);
+    setError(categoriesFailed ? LOAD_ERROR : null);
     let query = supabase.from("products").select("*").order("id");
     if (slug) {
       const category = categories.find((c) => c.slug === slug);
       if (!category) {
         if (categories.length > 0) setProducts([]);
-        if (categories.length > 0) setLoading(false);
+        if (categories.length > 0 || categoriesFailed) setLoading(false);
         return;
       }
       query = query.eq("category_id", category.id);
     }
     query.then(({ data, error }) => {
-      if (error) setError(error.message);
+      if (error) setError(LOAD_ERROR);
       else setProducts(data as Product[]);
       setLoading(false);
     });
-  }, [slug, categories]);
+  }, [slug, categories, categoriesFailed, attempt]);
 
   return (
     <div>
@@ -65,6 +69,14 @@ export default function Catalogue() {
         ))}
       </div>
       <ErrorMessage message={error} />
+      {error && (
+        <button
+          onClick={() => setAttempt((n) => n + 1)}
+          className="my-4 rounded border border-stone-300 bg-white px-4 py-2 text-sm hover:bg-stone-100"
+        >
+          Try again
+        </button>
+      )}
       {loading ? (
         <p className="text-stone-500">Loading products...</p>
       ) : products.length === 0 && !error ? (
